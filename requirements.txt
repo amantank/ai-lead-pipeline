@@ -1,0 +1,33 @@
+# ═══════════════════════════════════════════════════════
+#  AI Social Listening & Outreach Pipeline — Dependencies
+# ═══════════════════════════════════════════════════════
+
+# ── Web Framework & API ──
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.18
+websockets==14.1
+
+# ── Platform Monitors ──
+praw==7.8.1
+discord.py==2.4.0
+feedparser==6.0.11
+httpx==0.28.1
+beautifulsoup4==4.12.3
+
+# ── AI / LLM ──
+ollama==0.4.7
+
+# ── Database ──
+aiosqlite==0.20.0
+
+# ── Email ──
+aiosmtplib==3.0.2
+jinja2==3.1.5
+
+# ── Utilities ──
+python-dotenv==1.0.1
+pydantic==2.10.4
+pydantic-settings==2.7.1
+apscheduler==3.10.4
+loguru==0.7.3

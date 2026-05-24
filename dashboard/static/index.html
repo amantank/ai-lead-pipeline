@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>LeadFlow AI — Social Listening Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
+  <link rel="stylesheet" href="/static/index.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══════════════ HEADER ═══════════════ -->
+  <header class="header">
+    <div class="header-inner">
+      <!-- Brand -->
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="2"/>
+            <path d="M16.24 7.76a6 6 0 0 1 0 8.49"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            <path d="M7.76 16.24a6 6 0 0 1 0-8.49"/>
+            <path d="M4.93 19.07a10 10 0 0 1 0-14.14"/>
+          </svg>
+        </div>
+        <div class="brand-name"><span>LeadFlow</span> AI</div>
+      </div>
+
+      <!-- Pipeline Status -->
+      <div class="pipeline-status">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Stopped</span>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="quick-stats">
+        <div class="quick-stat">
+          <span class="quick-stat-value" id="qsLeadsToday">—</span>
+          <span class="quick-stat-label">Leads Today</span>
+        </div>
+        <div class="quick-stat">
+          <span class="quick-stat-value" id="qsQualified">—</span>
+          <span class="quick-stat-label">Qualified</span>
+        </div>
+        <div class="quick-stat">
+          <span class="quick-stat-value" id="qsMessages">—</span>
+          <span class="quick-stat-label">Msgs Sent</span>
+        </div>
+      </div>
+
+      <!-- Pipeline Toggle -->
+      <button class="pipeline-toggle start" id="pipelineToggle" onclick="app.togglePipeline()">
+        ▶ Start Pipeline
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════════ TAB NAV ═══════════════ -->
+  <nav class="tab-nav" id="tabNav">
+    <button class="tab-btn active" data-tab="feed">
+      <span>📡</span> Live Feed
+    </button>
+    <button class="tab-btn" data-tab="analytics">
+      <span>📊</span> Analytics
+    </button>
+    <button class="tab-btn" data-tab="keywords">
+      <span>🔑</span> Keywords
+    </button>
+    <button class="tab-btn" data-tab="settings">
+      <span>⚙️</span> Settings
+    </button>
+  </nav>
+
+  <!-- ═══════════════ MAIN ═══════════════ -->
+  <main class="main">
+
+    <!-- ────── TAB 1: LIVE FEED ────── -->
+    <section class="tab-panel active" id="panel-feed">
+      <!-- Toolbar / Filters -->
+      <div class="feed-toolbar">
+        <div class="filter-group">
+          <span class="filter-label">Platform</span>
+          <select class="filter-select" id="filterPlatform" onchange="app.applyFilters()">
+            <option value="all">All Platforms</option>
+            <option value="reddit">Reddit</option>
+            <option value="twitter">Twitter / X</option>
+            <option value="discord">Discord</option>
+            <option value="linkedin">LinkedIn</option>
+            <option value="email">Email</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Status</span>
+          <select class="filter-select" id="filterStatus" onchange="app.applyFilters()">
+            <option value="all">All Statuses</option>
+            <option value="new">New</option>
+            <option value="qualified">Qualified</option>
+            <option value="drafted">Drafted</option>
+            <option value="approved">Approved</option>
+            <option value="sent">Sent</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Min Score</span>
+          <input type="number" class="filter-input" id="filterScoreMin" placeholder="0" min="0" max="100" value="0" style="min-width:80px" onchange="app.applyFilters()">
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Max Score</span>
+          <input type="number" class="filter-input" id="filterScoreMax" placeholder="100" min="0" max="100" value="100" style="min-width:80px" onchange="app.applyFilters()">
+        </div>
+      </div>
+
+      <!-- Lead Feed -->
+      <div class="feed-grid" id="feedGrid">
+        <!-- Skeleton loading placeholders -->
+        <div class="skeleton skeleton-card glass" style="height:120px"></div>
+        <div class="skeleton skeleton-card glass" style="height:120px"></div>
+        <div class="skeleton skeleton-card glass" style="height:120px"></div>
+      </div>
+    </section>
+
+    <!-- ────── TAB 2: ANALYTICS ────── -->
+    <section class="tab-panel" id="panel-analytics">
+      <!-- Stat Cards -->
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card glass animate-in">
+          <div class="stat-icon blue">📡</div>
+          <div class="stat-value" id="statTotalLeads">—</div>
+          <div class="stat-label">Total Leads</div>
+          <div class="stat-change up" id="statLeadsChange">↑ —%</div>
+        </div>
+        <div class="stat-card glass animate-in delay-1">
+          <div class="stat-icon green">✅</div>
+          <div class="stat-value" id="statQualifiedRate">—%</div>
+          <div class="stat-label">Qualified Rate</div>
+          <div class="stat-change up" id="statQualChange">↑ —%</div>
+        </div>
+        <div class="stat-card glass animate-in delay-2">
+          <div class="stat-icon purple">💬</div>
+          <div class="stat-value" id="statResponseRate">—%</div>
+          <div class="stat-label">Response Rate</div>
+          <div class="stat-change up" id="statRespChange">↑ —%</div>
+        </div>
+        <div class="stat-card glass animate-in delay-3">
+          <div class="stat-icon cyan">⚡</div>
+          <div class="stat-value" id="statAvgScore">—</div>
+          <div class="stat-label">Avg Score</div>
+          <div class="stat-change up" id="statScoreChange">↑ —</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-grid">
+        <div class="chart-card glass full animate-in delay-2">
+          <div class="chart-title">Leads Over Time</div>
+          <div class="chart-container" style="height:260px">
+            <canvas id="chartLeadsOverTime"></canvas>
+          </div>
+        </div>
+        <div class="chart-card glass animate-in delay-3">
+          <div class="chart-title">Platform Breakdown</div>
+          <div class="chart-container" style="height:260px;position:relative">
+            <canvas id="chartPlatform"></canvas>
+            <div class="donut-center">
+              <div class="donut-center-value" id="donutTotal">—</div>
+              <div class="donut-center-label">Total</div>
+            </div>
+          </div>
+          <div class="chart-legend" id="platformLegend"></div>
+        </div>
+        <div class="chart-card glass animate-in delay-4">
+          <div class="chart-title">Intent Distribution</div>
+          <div class="chart-container" style="height:260px">
+            <canvas id="chartIntent"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ────── TAB 3: KEYWORDS ────── -->
+    <section class="tab-panel" id="panel-keywords">
+      <div class="glass" style="padding:var(--sp-5);margin-bottom:var(--sp-6)">
+        <div class="setting-title">Add Keyword</div>
+        <div class="keyword-form">
+          <div class="form-group" style="flex:1">
+            <label class="form-label">Keyword</label>
+            <input type="text" class="form-input" id="kwInput" placeholder="e.g. looking for CRM" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Platform</label>
+            <select class="form-select" id="kwPlatform">
+              <option value="all">All Platforms</option>
+              <option value="reddit">Reddit</option>
+              <option value="twitter">Twitter / X</option>
+              <option value="discord">Discord</option>
+              <option value="linkedin">LinkedIn</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="app.addKeyword()" style="align-self:flex-end">
+            + Add Keyword
+          </button>
+        </div>
+      </div>
+      <div class="glass keyword-table-wrap">
+        <table class="keyword-table">
+          <thead>
+            <tr>
+              <th>Keyword</th>
+              <th>Platform</th>
+              <th>Date Added</th>
+              <th>Matches</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="kwTableBody">
+            <tr>
+              <td colspan="5" class="empty-state" style="padding:var(--sp-10)">
+                <div class="empty-state-icon">🔑</div>
+                <div class="empty-state-text">No keywords yet</div>
+                <div class="empty-state-sub">Add keywords above to start monitoring</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ────── TAB 4: SETTINGS ────── -->
+    <section class="tab-panel" id="panel-settings">
+      <div class="settings-grid">
+        <!-- ICP -->
+        <div class="setting-section glass animate-in">
+          <div class="setting-title">Ideal Customer Profile</div>
+          <textarea class="form-textarea" id="cfgICP" placeholder="Describe your ideal customer profile…"></textarea>
+        </div>
+
+        <!-- Service -->
+        <div class="setting-section glass animate-in delay-1">
+          <div class="setting-title">Client Service Description</div>
+          <textarea class="form-textarea" id="cfgService" placeholder="Describe the service you're offering…"></textarea>
+        </div>
+
+        <!-- Tone -->
+        <div class="setting-section glass animate-in delay-2">
+          <div class="setting-title">Outreach Tone</div>
+          <div class="tone-selector" id="toneSelector">
+            <label class="tone-pill active" data-tone="casual">
+              <input type="radio" name="tone" value="casual" checked /> 😊 Casual
+            </label>
+            <label class="tone-pill" data-tone="professional">
+              <input type="radio" name="tone" value="professional" /> 👔 Professional
+            </label>
+            <label class="tone-pill" data-tone="consultative">
+              <input type="radio" name="tone" value="consultative" /> 🧠 Consultative
+            </label>
+          </div>
+        </div>
+
+        <!-- Score Threshold -->
+        <div class="setting-section glass animate-in delay-3">
+          <div class="setting-title">Score Threshold</div>
+          <div class="slider-group">
+            <div class="slider-header">
+              <span class="form-label">Minimum qualification score</span>
+              <span class="slider-value" id="thresholdValue">50</span>
+            </div>
+            <input type="range" min="0" max="100" value="50" id="cfgThreshold"
+                   oninput="document.getElementById('thresholdValue').textContent=this.value" />
+          </div>
+        </div>
+
+        <!-- Rate Limits -->
+        <div class="setting-section glass animate-in delay-2">
+          <div class="setting-title">Rate Limits</div>
+          <div class="rate-limit-row">
+            <span class="rate-limit-label">Messages / hour</span>
+            <input type="number" class="form-input" id="cfgRateHour" value="10" min="1" max="100" />
+          </div>
+          <div class="rate-limit-row">
+            <span class="rate-limit-label">Messages / day</span>
+            <input type="number" class="form-input" id="cfgRateDay" value="50" min="1" max="1000" />
+          </div>
+          <div class="rate-limit-row">
+            <span class="rate-limit-label">Cooldown (sec)</span>
+            <input type="number" class="form-input" id="cfgCooldown" value="30" min="0" max="600" />
+          </div>
+        </div>
+
+        <!-- Credentials -->
+        <div class="setting-section glass animate-in delay-3">
+          <div class="setting-title">Platform Credentials</div>
+          <div class="credential-list" id="credentialList">
+            <div class="credential-item">
+              <span class="credential-dot disconnected"></span>
+              <span class="credential-name">Reddit</span>
+              <span class="credential-status">Not connected</span>
+            </div>
+            <div class="credential-item">
+              <span class="credential-dot disconnected"></span>
+              <span class="credential-name">Twitter / X</span>
+              <span class="credential-status">Not connected</span>
+            </div>
+            <div class="credential-item">
+              <span class="credential-dot disconnected"></span>
+              <span class="credential-name">Discord</span>
+              <span class="credential-status">Not connected</span>
+            </div>
+            <div class="credential-item">
+              <span class="credential-dot disconnected"></span>
+              <span class="credential-name">LinkedIn</span>
+              <span class="credential-status">Not connected</span>
+            </div>
+            <div class="credential-item">
+              <span class="credential-dot disconnected"></span>
+              <span class="credential-name">Email (SMTP)</span>
+              <span class="credential-status">Not connected</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Save Bar -->
+      <div class="save-bar">
+        <button class="btn btn-ghost" onclick="app.loadConfig()">↺ Reset</button>
+        <button class="btn btn-primary" onclick="app.saveConfig()">💾 Save Settings</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ═══════════════ TOAST CONTAINER ═══════════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

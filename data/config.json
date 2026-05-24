@@ -1,0 +1,69 @@
+{
+  "client": {
+    "service_name": "Web Design & Development",
+    "service_description": "We create stunning, high-converting websites and web applications for businesses. From landing pages to full SaaS platforms, we handle design, development, SEO, and ongoing maintenance.",
+    "target_audience": "Small businesses, startups, and entrepreneurs who need a professional web presence",
+    "unique_value_proposition": "We combine AI-driven design with hand-crafted code to deliver websites that convert 3x better than templates"
+  },
+  "icp": {
+    "description": "B2B companies and entrepreneurs actively looking for web design, development, or digital transformation services. They have budget ($2K-$20K), urgency (launching soon or current site is broken), and decision-making authority.",
+    "industries": ["SaaS", "E-commerce", "Professional Services", "Real Estate", "Healthcare"],
+    "company_size": "1-50 employees",
+    "budget_range": "$2,000 - $20,000",
+    "pain_points": [
+      "Current website looks outdated or unprofessional",
+      "Website is not converting visitors to customers",
+      "Need to launch a new product/service online",
+      "Competitor websites look better",
+      "Website is slow, broken, or not mobile-friendly"
+    ]
+  },
+  "monitoring": {
+    "platforms": {
+      "reddit": {
+        "enabled": true,
+        "subreddits": ["webdev", "web_design", "smallbusiness", "Entrepreneur", "startups", "forhire", "webdesign", "freelance"],
+        "min_upvotes": 1,
+        "min_account_age_days": 7
+      },
+      "twitter": {
+        "enabled": true,
+        "polling_interval_minutes": 15
+      },
+      "discord": {
+        "enabled": false,
+        "server_ids": [],
+        "channel_ids": []
+      }
+    },
+    "keywords": [
+      "looking for web designer",
+      "need a website built",
+      "anyone recommend a web developer",
+      "website redesign",
+      "need help with my website",
+      "looking for someone to build",
+      "freelance web developer",
+      "hire a web designer",
+      "my website is broken",
+      "need a landing page",
+      "who can build me a website",
+      "web design agency recommendations",
+      "need an e-commerce site",
+      "website not converting",
+      "rebuild my website"
+    ]
+  },
+  "outreach": {
+    "tone": "consultative",
+    "require_approval": true,
+    "max_daily_messages": 20,
+    "delay_between_messages_seconds": 300,
+    "follow_up_after_days": 3,
+    "max_follow_ups": 1
+  },
+  "qualification": {
+    "score_threshold": 60,
+    "auto_skip_intents": ["venting", "spam"]
+  }
+}
